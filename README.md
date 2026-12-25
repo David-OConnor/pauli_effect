@@ -47,9 +47,13 @@ Common tasks this library does not do:
 
 System used: CPU: 9950X, RTX 4080. WSL, Ubuntu 26.04.
 
-All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used  In these tables, timing includes solver setup and calculation, and excludes launching the program and importing Python libraries.
+All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native FP64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
 
 Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP.
+
+ORCA 7.0.0 used `TightSCF` and 14 MPI processes. Times come from `TOTAL RUN TIME`. HF and PBE0 used RI-JK with `def2/JK` on CPU and GPU.
+
+ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/gpu.html). The two ORCA CPU rows use the default `def2-mTZVPP/J` and `def2/JK` fitting bases, respectively.
 
 ### Single point, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
 
@@ -60,8 +64,9 @@ Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST
 | Psi4 (CPU) | -837.07852573 | 28.81 |
 | PySCF (CPU) | -837.07839879 | 67.07 |
 | PySCF (GPU) | -837.07839879 | 29.74 |
-| ORCA (CPU) | — | — |
-| ORCA (GPU) | — | — |
+| ORCA (CPU) | -837.09460746 | 8.49 |
+| ORCA (CPU, def2/JK) | -837.07841862 | 9.51 |
+| ORCA (GPU) | Unsupported | — |
 | Hartree | -837.07999219 | 21.29 |
 
 ### Single point, [(S)-ibuprofen](benchmarks/ibuprofen.xyz), HF/def2-TZVP, C-PCM (water)
@@ -73,8 +78,8 @@ Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST
 | Psi4 (CPU) | -652.77820051 | 62.75 |
 | PySCF (CPU) | -652.77787950 | 151.94 |
 | PySCF (GPU) | -652.77787950 | 13.17 |
-| ORCA (CPU) | — | — |
-| ORCA (GPU) | — | — |
+| ORCA (CPU) | -652.77781100 | 40.14 |
+| ORCA (GPU) | -652.77781101 | 14.44 |
 | Hartree | Timed out | 360 |
 
 ### Geometry optimization, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
@@ -85,8 +90,9 @@ Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST
 | Psi4 (CPU) | -837.08638357 | 324.96 |
 | PySCF (CPU) | Timed out | 900 |
 | PySCF (GPU) | -837.08635960 | 578.65 |
-| ORCA (CPU) | — | — |
-| ORCA (GPU) | — | — |
+| ORCA (CPU) | -837.10246506 | 88.20 |
+| ORCA (CPU, def2/JK) | -837.08637055 | 107.48 |
+| ORCA (GPU) | Unsupported | — |
 | Hartree | Failed | Failed |
 
 ### Single point, [water](benchmarks/water.xyz), PBE0/def2-SVP, gas phase
@@ -98,8 +104,8 @@ Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST
 | Psi4 (CPU) | -76.27626024 | 0.51 |
 | PySCF (CPU) | -76.27626024 | 0.19 |
 | PySCF (GPU) | -76.27626024 | 3.18 |
-| ORCA (CPU) | — | — |
-| ORCA (GPU) | — | — |
+| ORCA (CPU) | -76.27626865 | 2.13 |
+| ORCA (GPU) | -76.27626865 | 2.56 |
 | Hartree | -76.27626038 | 0.10 |
 
 ### Single point, [benzene](benchmarks/benzene.xyz), PBE0/def2-SVP, gas phase
@@ -111,8 +117,8 @@ Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST
 | Psi4 (CPU) | -231.80173647 | 1.29 |
 | PySCF (CPU) | -231.80173664 | 1.48 |
 | PySCF (GPU) | -231.80173664 | 4.87 |
-| ORCA (CPU) | — | — |
-| ORCA (GPU) | — | — |
+| ORCA (CPU) | -231.80177356 | 3.18 |
+| ORCA (GPU) | -231.80177356 | 3.48 |
 | Hartree | -231.80173928 | 0.71 |
 
 
