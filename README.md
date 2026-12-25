@@ -45,11 +45,11 @@ Common tasks this library does not do:
 
 ## Benchmarks
 
-System used: Ryzen 9 9950X (14 CPU threads per job), RTX 4080 (16 GB). WSL, Ubuntu 26.04.
+System used: CPU: 9950X, RTX 4080. WSL, Ubuntu 26.04.
 
-All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used cuEST 0.3.0. We ran native FP64 and Auto (mixed precision) back to back for each single point. Auto allows mixed precision in early SCF iterations and finishes in native FP64. In these tables, timing includes solver setup and calculation, and excludes launching the program and importing Python libraries.
+All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used  In these tables, timing includes solver setup and calculation, and excludes launching the program and importing Python libraries.
 
-Hartree 0.2.3, Psi4 1.11, PySCF 2.15.1 and GPU4PySCF 1.9.4. PySCF used `pyscf-dispersion` for D4 and gCP. GPU4PySCF DFT runs needed `CUDA_LAUNCH_BLOCKING=1` on this setup.
+Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP.
 
 ### Single point, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
 
@@ -57,41 +57,37 @@ Hartree 0.2.3, Psi4 1.11, PySCF 2.15.1 and GPU4PySCF 1.9.4. PySCF used `pyscf-di
 | --- | ---: | ---: |
 | Pauli Effect | -837.07843605 | 21.64 |
 | Pauli Effect (Auto) | -837.07843605 | 18.88 |
-| Hartree | -837.07999219 | 21.29 |
 | Psi4 (CPU) | -837.07852573 | 28.81 |
 | PySCF (CPU) | -837.07839879 | 67.07 |
 | PySCF (GPU) | -837.07839879 | 29.74 |
 | ORCA (CPU) | — | — |
 | ORCA (GPU) | — | — |
+| Hartree | -837.07999219 | 21.29 |
 
 ### Single point, [(S)-ibuprofen](benchmarks/ibuprofen.xyz), HF/def2-TZVP, C-PCM (water)
-
-ε = 78.3553. Pauli Effect and PySCF used iSWIG. Psi4 used ddX with the same radii and (ε − 1)/ε scaling.
 
 | Tool | Energy (Eh) | Time (s) |
 | --- | ---: | ---: |
 | Pauli Effect | -652.77787950 | 54.29 |
 | Pauli Effect (Auto) | -652.77787950 | 21.87 |
-| Hartree | Timed out | 360 |
 | Psi4 (CPU) | -652.77820051 | 62.75 |
 | PySCF (CPU) | -652.77787950 | 151.94 |
 | PySCF (GPU) | -652.77787950 | 13.17 |
 | ORCA (CPU) | — | — |
 | ORCA (GPU) | — | — |
+| Hartree | Timed out | 360 |
 
 ### Geometry optimization, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
-
-Same starting geometry as the single point. Pauli Effect used native FP64 and L-BFGS, Psi4 used OptKing and PySCF used geomeTRIC. Stopping criteria differ. Hartree’s optimizer requires in-core integrals (145.79 GiB estimated).
 
 | Tool | Final energy (Eh) | Time (s) |
 | --- | ---: | ---: |
 | Pauli Effect | -837.08621368 | 582.27 |
-| Hartree | Failed | Failed |
 | Psi4 (CPU) | -837.08638357 | 324.96 |
 | PySCF (CPU) | Timed out | 900 |
 | PySCF (GPU) | -837.08635960 | 578.65 |
 | ORCA (CPU) | — | — |
 | ORCA (GPU) | — | — |
+| Hartree | Failed | Failed |
 
 ### Single point, [water](benchmarks/water.xyz), PBE0/def2-SVP, gas phase
 
@@ -99,12 +95,12 @@ Same starting geometry as the single point. Pauli Effect used native FP64 and L-
 | --- | ---: | ---: |
 | Pauli Effect | -76.27625821 | 1.03 |
 | Pauli Effect (Auto) | -76.27625821 | 0.93 |
-| Hartree | -76.27626038 | 0.10 |
 | Psi4 (CPU) | -76.27626024 | 0.51 |
 | PySCF (CPU) | -76.27626024 | 0.19 |
 | PySCF (GPU) | -76.27626024 | 3.18 |
 | ORCA (CPU) | — | — |
 | ORCA (GPU) | — | — |
+| Hartree | -76.27626038 | 0.10 |
 
 ### Single point, [benzene](benchmarks/benzene.xyz), PBE0/def2-SVP, gas phase
 
@@ -112,12 +108,12 @@ Same starting geometry as the single point. Pauli Effect used native FP64 and L-
 | --- | ---: | ---: |
 | Pauli Effect | -231.80174149 | 1.42 |
 | Pauli Effect (Auto) | -231.80174149 | 1.58 |
-| Hartree | -231.80173928 | 0.71 |
 | Psi4 (CPU) | -231.80173647 | 1.29 |
 | PySCF (CPU) | -231.80173664 | 1.48 |
 | PySCF (GPU) | -231.80173664 | 4.87 |
 | ORCA (CPU) | — | — |
 | ORCA (GPU) | — | — |
+| Hartree | -231.80173928 | 0.71 |
 
 
 ## Methods and basis sets supported
