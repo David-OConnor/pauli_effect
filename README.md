@@ -6,14 +6,13 @@
 [//]: # ([![DOI]&#40;https://zenodo.org/badge/DOI/10.5281/zenodo.15616833.svg&#41;]&#40;https://doi.org/10.5281/zenodo.15616833&#41;)
 
 
-A moderately thin wrapper over cuEST. Important: This is Linux only, and requires an Nvidia GPU. The computer running it must have the CUDA toolkit installed. If cuEST expands beyond Linux in the future, so will this library's support.
+A moderately thin wrapper over cuEST. Important: This is Linux only, and requires an Nvidia GPU. The computer running it must have the CUDA toolkit installed. If cuEST expands beyond Linux in the future, so will this library.
 
-There are two main reasons why you might use this: Speed, and it's convenient to integrate into Rust applications. On personal computers which have a GPU, this is likely to produce results more quickly than CPU-bound computational chemistry packages like Psi4. For semi-empirical methods in rust, see [axtb](https://github.com/atomsforhumanity/axtb).
+There are two main reasons why you might use this: Speed, and it's convenient to integrate into Rust applications. On personal computers which have a GPU, this is likely to produce results more quickly than CPU-bound computational chemistry packages. For semi-empirical methods as a native Rust library, see [axtb](https://github.com/atomsforhumanity/axtb).
 
 This library is used by Molchanica as a native computational chemistry backend. There, it can be used interchangeably, or in combination with ORCA, Psi4, PsiSCF, and xTB.
 
 References:
-- [cuEST home](https://docs.nvidia.com/cuda/cuest/)
 - [cuEST docs](https://docs.nvidia.com/cuda/cuest/)
 - [cuEST API](https://docs.nvidia.com/cuda/cuest/c-api/index.html)
 - [Molchanica Docs: Quantum chem](https://www.athanorlab.com/docs/quantum_chem.html)
@@ -25,26 +24,25 @@ We use the [Hartree library](https://github.com/nmrtist/hartree) for basis funct
 ## Tasks
 
 It can perform the following tasks:
-- Single point energy computation
-- Compute analytic gradients
+- Single point energy
+- Analytic gradients
 - Optimize geometry
-- Save Molden orbitals (Useful for visualization)
-- Compute Mulliken and Löwdin charges
+- Molden orbitals (Useful for visualization)
+- Mulliken and Löwdin charges
 
 
 ## Limitations / not implemented
-a
 Common tasks this library does not do:
 
-- Compute and save hessians
-- Compute and display vibrational frequencies
+- Hessians
+- Vibrational frequencies
 - Thermochemistry
 - QM/MM
-- Compute bond orders
-- PES tools
-- NEB
-- Transition state finding
-- IRC
+- Bond orders
+- Potential energy surface (PES) tools
+- Non-elastic bonding (NEB)
+- Transition state (TS) finding
+- Intrinsic reaction coordinates (IRC), e.g. for validating a TS.
 
 
 ## Benchmarks
@@ -53,7 +51,7 @@ System used: CPU: 9950X, RTX 4080. WSL, Ubuntu 26.04.
 
 Calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native f64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
 
-Versions - Psi4: 1.11, PySCF: 2.15.1, GPU4PySCF: 1.9.4, ORCA: 7.0, Hartree: 0.2.3,  this lib's cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP. ORCA used `TightSCF`.
+Tool versions - Psi4: 1.11, PySCF: 2.15.1, GPU4PySCF: 1.9.4, ORCA: 7.0, Hartree: 0.2.3,  this lib's cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP. ORCA used `TightSCF`.
 
 ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/gpu.html). The two ORCA CPU rows use the default `def2-mTZVPP/J` and `def2/JK` fitting bases, respectively.
 
