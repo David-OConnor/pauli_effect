@@ -45,9 +45,9 @@ Common tasks this library does not do:
 
 ## Benchmarks
 
-WSL 2, Ubuntu 26.04, Ryzen 9 9950X (14 CPU threads per job), RTX 4080 (16 GB). Each time is for one run. Some CPU and GPU jobs overlapped. A dash means not run.
+System used: Ryzen 9 9950X (14 CPU threads per job), RTX 4080 (16 GB). WSL, Ubuntu 26.04.
 
-All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Both Rust libraries used release builds. Pauli Effect used cuEST 0.3.0. We ran native FP64 and Auto back to back for each single point. Auto allows mixed precision in early SCF iterations and finishes in native FP64. In these tables, timing includes solver setup and calculation, and excludes launching the program and importing Python libraries.
+All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used cuEST 0.3.0. We ran native FP64 and Auto (mixed precision) back to back for each single point. Auto allows mixed precision in early SCF iterations and finishes in native FP64. In these tables, timing includes solver setup and calculation, and excludes launching the program and importing Python libraries.
 
 Hartree 0.2.3, Psi4 1.11, PySCF 2.15.1 and GPU4PySCF 1.9.4. PySCF used `pyscf-dispersion` for D4 and gCP. GPU4PySCF DFT runs needed `CUDA_LAUNCH_BLOCKING=1` on this setup.
 
