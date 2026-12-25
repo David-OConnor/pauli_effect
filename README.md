@@ -41,6 +41,10 @@ Common tasks this library does not do:
 - Thermochemistry
 - QM/MM
 - Compute bond orders
+- PES tools
+- NEB
+- Transition state finding
+- IRC
 
 
 ## Benchmarks
