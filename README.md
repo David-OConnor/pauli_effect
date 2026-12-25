@@ -33,7 +33,7 @@ It can perform the following tasks:
 
 
 ## Limitations / not implemented
-
+a
 Common tasks this library does not do:
 
 - Compute and save hessians
@@ -51,11 +51,9 @@ Common tasks this library does not do:
 
 System used: CPU: 9950X, RTX 4080. WSL, Ubuntu 26.04.
 
-All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native FP64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
+All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native f64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
 
-Versions - Hartree: 0.2.3, Psi4: 1.11, PySCF: 2.15.1 and GPU4PySCF: 1.9.4. cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP.
-
-ORCA 7.0.0 used `TightSCF` and 14 MPI processes. Times come from `TOTAL RUN TIME`. HF and PBE0 used RI-JK with `def2/JK` on CPU and GPU.
+Versions - Psi4: 1.11, PySCF: 2.15.1, GPU4PySCF: 1.9.4, ORCA: 7.0, Hartree: 0.2.3,  this lib's cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP. ORCA used `TightSCF`.
 
 ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/gpu.html). The two ORCA CPU rows use the default `def2-mTZVPP/J` and `def2/JK` fitting bases, respectively.
 
