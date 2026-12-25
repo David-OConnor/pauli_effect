@@ -51,7 +51,7 @@ Common tasks this library does not do:
 
 System used: CPU: 9950X, RTX 4080. WSL, Ubuntu 26.04.
 
-All calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native f64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
+Calculations used closed-shell singlets and density fitting. Grids and fitting bases vary by program. Pauli Effect used native f64 unless marked Auto. Times include solver setup and calculation, and exclude program startup and Python imports.
 
 Versions - Psi4: 1.11, PySCF: 2.15.1, GPU4PySCF: 1.9.4, ORCA: 7.0, Hartree: 0.2.3,  this lib's cuEST: 0.3.0. PySCF used `pyscf-dispersion` for D4 and gCP. ORCA used `TightSCF`.
 
@@ -156,7 +156,6 @@ The 3c methods override `Settings.basis`.
 | B3LYP-3c | `Method::B3lyp3c` | def2-mSVP | D3(BJ)-ATM + gCP |
 | ωB97X-3c | `Method::Wb97x3c` | Grimme vDZP | D4 |
 
-D3 and geometrical counterpoise (gCP) require `libs-dftd3.so`. D4 requires `libdftd4.so`. The default r²SCAN-3c requires both.
 
 ### Basis sets
 
@@ -170,9 +169,7 @@ D3 and geometrical counterpoise (gCP) require `libs-dftd3.so`. D4 requires `libd
 | def2-TZVPPD | `Basis::Tzvppd` | H–Kr |
 | cc-pVDZ | `Basis::CcPvdz` | H–Ar |
 
-All bases use spherical Gaussian functions. The three fixed bases cover H–Kr. Only ωB97X-3c uses effective core potentials (B–Kr).
-
-Density fitting with `def2-universal-jkfit` is on by default for the def2 and 3c bases. Set `Settings.density_fitting` to `false` for direct integrals. cc-pVDZ always uses direct integrals.
+All bases use spherical Gaussian functions. The three fixed bases cover H–Kr. Only ωB97X-3c uses effective core potentials (B–Kr). Density fitting with `def2-universal-jkfit` is on by default for the def2 and 3c bases. Set `Settings.density_fitting` to `false` for direct integrals. cc-pVDZ always uses direct integrals.
 
 Implicit solvent (C-PCM or COSMO) further limits element coverage to H–Ca and Ni–Kr.
 
