@@ -59,6 +59,7 @@ pub(super) const BASIS_NUM_AO: i32 = 5;
 pub(super) const XC_PLAN: i32 = 8;
 pub(super) const CUDA_STREAM: i32 = 0;
 pub(super) const DENSITY_SCHWARZ_THRESHOLD: i32 = 1;
+pub(super) const DEFAULT_MATH_MODE: i32 = 0;
 pub(super) const NATIVE_FP64: i32 = 1;
 pub(super) const SPHERICAL: i32 = 1;
 pub(super) const PCM_X_PREFACTOR: i32 = 1;

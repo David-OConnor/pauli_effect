@@ -16,7 +16,7 @@ use cudarc::driver::{CudaContext, CudaSlice, CudaStream, DevicePtr, DevicePtrMut
 use hartree::{BasisSet, basis::ContractedShell};
 
 use super::{
-    Method, Settings, System,
+    MathMode, Method, Settings, System,
     ffi::{self, Api, Destroy, Handle, ParameterKind, Size, Workspace},
 };
 
@@ -164,7 +164,7 @@ impl Drop for Session {
 }
 
 impl Session {
-    fn new() -> io::Result<Self> {
+    fn new(math_mode: MathMode) -> io::Result<Self> {
         let api = ffi::library()?;
         if !unsafe { cudarc::driver::sys::is_culib_present() } {
             return Err(io::Error::other("cuEST requires an NVIDIA driver."));
@@ -208,12 +208,21 @@ impl Session {
             )));
         }
 
-        check(
-            unsafe { (api.cuestSetMathMode)(ctx, ffi::NATIVE_FP64) },
-            "cuestSetMathMode",
-        )?;
+        session.set_math_mode(math_mode)?;
 
         Ok(session)
+    }
+
+    fn set_math_mode(&self, math_mode: MathMode) -> io::Result<()> {
+        let mode = match math_mode {
+            MathMode::Auto => ffi::DEFAULT_MATH_MODE,
+            MathMode::NativeFp64 => ffi::NATIVE_FP64,
+        };
+
+        check(
+            unsafe { (self.api.cuestSetMathMode)(self.ctx, mode) },
+            "cuestSetMathMode",
+        )
     }
 
     fn keep(&mut self, raw: Handle, destroy: Destroy, buffers: Buffers) -> Handle {
@@ -630,8 +639,12 @@ pub(super) struct Contributions {
 }
 
 impl Engine {
+    pub fn use_native_fp64(&self) -> io::Result<()> {
+        self.session.set_math_mode(MathMode::NativeFp64)
+    }
+
     pub fn new(system: &System, settings: &Settings, basis: &OrbitalBasis) -> io::Result<Self> {
-        let mut session = Session::new()?;
+        let mut session = Session::new(settings.math_mode)?;
         let s = &mut session;
         let api = s.api;
         let (ao, n) = build_basis(s, system, &basis.orbitals)?;

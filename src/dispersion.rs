@@ -184,6 +184,15 @@ fn correction_energy(
 
     // Coordinates in bohr. The gradient has three entries per atom.
     let grad = gradient.map_or(ptr::null_mut(), |g| g.as_mut_ptr());
+
+    // Older simple-dftd3 versions access both buffers whenever a gradient is requested.
+    let mut stress = [0.0; 9];
+    let sigma = if grad.is_null() {
+        ptr::null_mut()
+    } else {
+        stress.as_mut_ptr()
+    };
+
     unsafe {
         let free_error = symbol!("delete_error", Delete);
         let free_structure = symbol!("delete_structure", Delete);
@@ -241,13 +250,6 @@ fn correction_energy(
             };
             let gcp = Resource(raw, free);
             check()?;
-            // simple-dftd3 only computes gCP derivatives when both buffers are supplied.
-            let mut stress = [0.0; 9];
-            let sigma = if grad.is_null() {
-                ptr::null_mut()
-            } else {
-                stress.as_mut_ptr()
-            };
             compute(err, mol, gcp.0, &mut energy, grad, sigma);
             check()?;
 
@@ -308,15 +310,7 @@ fn correction_energy(
         );
         check()?;
 
-        compute(
-            err,
-            mol,
-            model.0,
-            params.0,
-            &mut energy,
-            grad,
-            ptr::null_mut(),
-        );
+        compute(err, mol, model.0, params.0, &mut energy, grad, sigma);
         check()?;
     }
 

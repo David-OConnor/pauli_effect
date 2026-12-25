@@ -3,13 +3,14 @@
 
 use std::{collections::VecDeque, fmt, io};
 
-use faer::{Col, Mat, Side, linalg::solvers::Solve};
+use faer::{Col, Mat, MatRef, Side, linalg::solvers::Solve};
 use serde::Serialize;
 
 use super::{
-    Settings, System,
+    Guess, MathMode, Settings, System,
     gpu::{Engine, OrbitalBasis},
     properties::Properties,
+    sad,
 };
 
 const ENERGY_TOLERANCE: f64 = 1e-9;
@@ -213,17 +214,28 @@ fn calculate(
 
     let (x, overlap_vectors) = orthogonalizer(&overlap, occ)?;
     let transform = |f: &Mat<f64>| x.transpose() * f * &x;
-    let mut fock = if let Some(previous) = guess {
-        // Project the previous occupied span into the new orthonormal basis.
-        let y = x.transpose() * (&overlap * previous.coefficients.get(.., ..occ));
+
+    // Negate the projected density so the most populated orbitals come first.
+    let project = |c: MatRef<'_, f64>| {
+        let y = x.transpose() * (&overlap * c);
 
         -(&y * y.transpose())
+    };
+
+    let mut fock = if let Some(previous) = guess {
+        project(previous.coefficients.get(.., ..occ))
+    } else if settings.guess == Guess::Atomic
+        && let Some(c) = sad::orbitals(system, &basis, n)
+    {
+        project(c.as_ref())
     } else {
         transform(&matrix(&h))
     };
 
     let mut diis = Diis::default();
     let mut previous = None;
+    let mut last_residual = f64::INFINITY;
+    let mut auto = settings.math_mode == MathMode::Auto;
 
     for step in 1..=settings.max_iterations {
         let (_, u) = eigen(&fock)?;
@@ -274,7 +286,13 @@ fn calculate(
             residual,
         })?;
 
-        if delta.is_some_and(|change| change.abs() < ENERGY_TOLERANCE) && residual < tolerance {
+        // Mixed-precision exchange can stall near the convergence threshold.
+        if auto && residual < 1e-4 {
+            engine.use_native_fp64()?;
+            auto = false;
+        } else if delta.is_some_and(|change| change.abs() < ENERGY_TOLERANCE)
+            && residual < tolerance
+        {
             drop(diis);
             if let Some(g) = gradient {
                 // Use the occupied block of the physical Fock matrix, before DIIS extrapolation.
@@ -317,8 +335,17 @@ fn calculate(
             });
         }
 
+        // Damp uphill steps in proportion to the growth of the orbital gradient.
+        let mut trial = diis.extrapolate(next, error);
+        if residual > last_residual && delta.is_some_and(|v| v > ENERGY_TOLERANCE) {
+            let damping = (1.0 - last_residual / residual).min(0.7);
+            trial *= 1.0 - damping;
+            trial += &fock * damping;
+        }
+
         previous = Some(total);
-        fock = diis.extrapolate(next, error);
+        last_residual = residual;
+        fock = trial;
     }
 
     Err(io::Error::other(Unconverged(settings.max_iterations)))

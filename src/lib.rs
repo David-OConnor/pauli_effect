@@ -15,6 +15,7 @@ mod grid;
 mod method;
 mod optimize;
 mod properties;
+mod sad;
 mod scf;
 
 use std::io;
@@ -41,6 +42,9 @@ pub enum Basis {
     Tzvp,
     Tzvpp,
     CcPvdz,
+    Svpd,
+    Tzvpd,
+    Tzvppd,
 }
 
 impl Basis {
@@ -50,15 +54,54 @@ impl Basis {
             Self::Tzvp => "def2-TZVP",
             Self::Tzvpp => "def2-TZVPP",
             Self::CcPvdz => "cc-pVDZ",
+            Self::Svpd => "def2-SVPD",
+            Self::Tzvpd => "def2-TZVPD",
+            Self::Tzvppd => "def2-TZVPPD",
         }
     }
 
     pub fn fitting_basis(self) -> Option<&'static str> {
         match self {
-            Self::Svp | Self::Tzvp | Self::Tzvpp => Some("def2-universal-jkfit"),
+            Self::Svp | Self::Tzvp | Self::Tzvpp | Self::Svpd | Self::Tzvpd | Self::Tzvppd => {
+                Some("def2-universal-jkfit")
+            }
             Self::CcPvdz => None,
         }
     }
+}
+
+/// GPU arithmetic used by cuEST. Pauli Effect stores SCF matrices as `f64` in both modes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum MathMode {
+    /// Let cuEST choose native FP64, mixed precision or FP64 emulation per GPU and operation.
+    /// Some matrix products can use [fixed-point arithmetic](https://docs.nvidia.com/cuda/cuest/0.3.0/gemm_emulation.html).
+    /// PCM and VV10 kernels can use [pairs of FP32 values](https://docs.nvidia.com/cuda/cuest/0.3.0/scalar_emulation.html)
+    /// with about 14 decimal digits of precision and the FP32 exponent range.
+    ///
+    /// At each geometry, switch to native FP64 for the remaining SCF iterations and gradient once the residual norm drops below `1e-4`.
+    Auto,
+    /// Use native FP64 throughout. Disables cuEST mixed precision and emulation. Default for new and legacy settings.
+    #[default]
+    NativeFp64,
+}
+
+impl MathMode {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Auto => "Auto (mixed precision)",
+            Self::NativeFp64 => "Native FP64",
+        }
+    }
+}
+
+/// Initial orbitals for the first geometry.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Guess {
+    /// Natural orbitals of a superposition of atomic densities.
+    #[default]
+    Atomic,
+    /// Eigenvectors of the core Hamiltonian.
+    Core,
 }
 
 /// Gas phase or an implicit solvent modeled as a dielectric continuum.
@@ -95,6 +138,10 @@ pub struct Settings {
     /// Use fitting where available. Older saved runs always used direct integrals.
     #[serde(default)]
     pub density_fitting: bool,
+    #[serde(default)]
+    pub math_mode: MathMode,
+    #[serde(default)]
+    pub guess: Guess,
     pub grid: Grid,
     #[serde(default)]
     pub prune_grid: bool,
@@ -105,12 +152,14 @@ impl Settings {
     pub fn set_interactive(&mut self) {
         let defaults = Self::default();
         self.density_fitting = defaults.density_fitting;
+        self.math_mode = defaults.math_mode;
         self.prune_grid = defaults.prune_grid;
         self.grid = defaults.grid;
     }
 
     pub fn set_reference(&mut self) {
         self.density_fitting = false;
+        self.math_mode = MathMode::NativeFp64;
         self.prune_grid = false;
         self.grid = Grid::Fine;
     }
@@ -142,6 +191,8 @@ impl Default for Settings {
             solvation: Solvation::Vacuum,
             dielectric: water_epsilon(),
             density_fitting: true,
+            math_mode: MathMode::NativeFp64,
+            guess: Guess::Atomic,
             grid: Grid::default(),
             prune_grid: true,
             max_iterations: 100,
