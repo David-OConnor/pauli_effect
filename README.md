@@ -8,7 +8,7 @@
 
 A moderately thin wrapper over cuEST. Important: This is Linux only, and requires an Nvidia GPU. The computer running it must have the CUDA toolkit installed. If cuEST expands beyond Linux in the future, so will this library's support.
 
-There are two main reasons why you might use this: Speed, and it's convenient to integrate into Rust applications. On personal computers which have a GPU, this is likely to produce results more quickly than CPU-bound computational chemistry packages like Psi4. Compared to other native Rust libraries for HF and DFT, this is the only one in a *just works* state, with good performance, as of 2026-12-24. For semi-empirical methods in rust, see [axtb](https://github.com/atomsforhumanity/axtb).
+There are two main reasons why you might use this: Speed, and it's convenient to integrate into Rust applications. On personal computers which have a GPU, this is likely to produce results more quickly than CPU-bound computational chemistry packages like Psi4. For semi-empirical methods in rust, see [axtb](https://github.com/atomsforhumanity/axtb).
 
 This library is used by Molchanica as a native computational chemistry backend. There, it can be used interchangeably, or in combination with ORCA, Psi4, PsiSCF, and xTB.
 
