@@ -172,13 +172,13 @@ Implicit solvent (C-PCM or COSMO) further limits element coverage to H–Ca and 
 
 The first geometry uses a superposition of atomic densities (`Guess::Atomic`). Set `Settings.guess` to `Guess::Core` for the core Hamiltonian guess. Optimization steps reuse the previous orbitals.
 
-Native FP64 is the default. Set `Settings.math_mode` to `MathMode::Auto` to let cuEST accelerate early SCF iterations. The solver finishes in native FP64. `set_reference()` selects native FP64 throughout.
+This lib uses f64 by default. Set `Settings.math_mode` to `MathMode::Auto` to let cuEST accelerate early SCF iterations using mixed precision. The solver finishes in f64. `set_reference()` selects native f64 throughout; see the cuEST docs for details.
 
 
 ## Example use
 
+Single-point PBE0/def2-SVP energy and dipole of water:
 ```rust
-// Single-point PBE0/def2-SVP energy and dipole of water.
 use pauli_effect::{Basis, Method, Settings, System, solve};
 
 fn main() -> std::io::Result<()> {
@@ -188,6 +188,7 @@ fn main() -> std::io::Result<()> {
         (1, [0.0, 0.757, 0.586]),
         (1, [0.0, -0.757, 0.586]),
     ];
+    
     let water = System::new(&atoms, 0, 1)?;
     let settings = Settings {
         method: Method::Pbe0,
@@ -200,6 +201,7 @@ fn main() -> std::io::Result<()> {
 
         Ok(())
     })?;
+    
     println!("Energy = {:.10} Eh", energy.total);
     println!("Dipole = {:.3} D", energy.properties.dipole_magnitude());
 
@@ -207,8 +209,10 @@ fn main() -> std::io::Result<()> {
 }
 ```
 
+Evaluate the gradient of stretched H₂, then relax the bond with restricted HF:
+
 ```rust
-// Evaluate the gradient of stretched H₂, then relax the bond with restricted HF.
+
 use pauli_effect::{Method, Optimization, Settings, System, gradient, optimize};
 
 fn main() -> std::io::Result<()> {
