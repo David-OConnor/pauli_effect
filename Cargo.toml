@@ -1,0 +1,27 @@
+[package]
+name = "pauli_effect"
+version = "0.1.0"
+edition = "2024"
+authors = ["David O'Connor <the_alchemist@fastmail.com>"]
+description = "GPU-accelerated Hartree–Fock and Kohn–Sham DFT using NVIDIA cuEST"
+keywords = ["quantum-chemistry", "hartree-fock", "dft", "cuda", "cuest"]
+categories = [
+    "science::computational-chemistry::electronic-structure",
+    "mathematics",
+]
+repository = "https://github.com/David-OConnor/pauli_effect"
+documentation = "https://docs.rs/pauli_effect"
+readme = "README.md"
+license = "MIT"
+exclude = [".gitignore"]
+
+[dependencies]
+# Basis sets and element data.
+hartree = "0.2.3"
+faer = { version = "0.24.4", default-features = false, features = ["std", "linalg", "rayon"] }
+
+cudarc = { version = "0.19.10", default-features = false, features = ["std", "driver", "dynamic-loading", "cuda-13000"] }
+libloading = "0.9"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
