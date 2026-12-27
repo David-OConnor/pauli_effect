@@ -12,6 +12,7 @@ mod dispersion;
 mod ffi;
 mod gpu;
 mod grid;
+pub mod job;
 mod method;
 mod optimize;
 mod properties;
