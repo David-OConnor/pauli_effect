@@ -57,6 +57,8 @@ Tool versions - Psi4: 1.11, PySCF: 2.15.1, GPU4PySCF: 1.9.4, ORCA: 7.0, Hartree:
 
 ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.faccts.de/docs/orca/7.0/manual/contents/essentials/gpu.html). The two ORCA CPU rows use the default `def2-mTZVPP/J` and `def2/JK` fitting bases, respectively.
 
+[RustiQ](https://github.com/mveril/RustiQ) 0.1.0-beta.3 supports only gas-phase HF and MP2 at fixed geometries.
+
 ### Single point, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
 
 | Tool | Energy (Eh) | Time (s) |
@@ -70,6 +72,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | ORCA (CPU, def2/JK) | -837.07841862 | 9.51 |
 | ORCA (GPU) | Unsupported | — |
 | Hartree | -837.07999219 | 21.29 |
+| RustiQ | Unsupported | — |
 
 ### Single point, [(S)-ibuprofen](benchmarks/ibuprofen.xyz), HF/def2-TZVP, C-PCM (water)
 
@@ -83,12 +86,14 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | ORCA (CPU) | -652.77781100 | 40.14 |
 | ORCA (GPU) | -652.77781101 | 14.44 |
 | Hartree | Timed out | 360 |
+| RustiQ | Does not support C-PCM | — |
 
 ### Geometry optimization, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
 
 | Tool | Final energy (Eh) | Time (s) |
 | --- | ---: | ---: |
 | Pauli Effect | -837.08621368 | 582.27 |
+| Pauli Effect (Auto) | -837.08621368 | 578.99 |
 | Psi4 (CPU) | -837.08638357 | 324.96 |
 | PySCF (CPU) | Timed out | 900 |
 | PySCF (GPU) | -837.08635960 | 578.65 |
@@ -96,6 +101,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | ORCA (CPU, def2/JK) | -837.08637055 | 107.48 |
 | ORCA (GPU) | Unsupported | — |
 | Hartree | Failed | Failed |
+| RustiQ | Unsupported | — |
 
 ### Single point, [water](benchmarks/water.xyz), PBE0/def2-SVP, gas phase
 
@@ -109,6 +115,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | ORCA (CPU) | -76.27626865 | 2.13 |
 | ORCA (GPU) | -76.27626865 | 2.56 |
 | Hartree | -76.27626038 | 0.10 |
+| RustiQ | Unsupported | — |
 
 ### Single point, [benzene](benchmarks/benzene.xyz), PBE0/def2-SVP, gas phase
 
@@ -122,6 +129,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | ORCA (CPU) | -231.80177356 | 3.18 |
 | ORCA (GPU) | -231.80177356 | 3.48 |
 | Hartree | -231.80173928 | 0.71 |
+| RustiQ | Unsupported | — |
 
 
 ## Methods and basis sets supported
