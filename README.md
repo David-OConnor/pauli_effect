@@ -10,7 +10,7 @@ A moderately thin wrapper over cuEST. Important: This is Linux only, and require
 
 There are two main reasons why you might use this: Speed, and it's convenient to integrate into Rust applications. On personal computers which have a GPU, this is likely to produce results more quickly than CPU-bound computational chemistry packages. 
 
-For semi-empirical, Grimme tight-binding methods as a native Rust library, see [axtb](https://github.com/atomsforhumanity/axtb).
+For semi-empirical, Grimme tight-binding methods as a native Rust library, see [axtb](https://github.com/atomsforhumanity/axtb). For a more mature Rust HF/DFT library, see [Hartree](https://github.com/nmrtist/hartree).
 
 This library is used by Molchanica as a native computational chemistry backend. There, it can be used interchangeably, or in combination with ORCA, Psi4, PsiSCF, and xTB.
 
