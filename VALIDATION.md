@@ -41,6 +41,21 @@ Across these nine cases plus RHF/cc-pVDZ water and RHF/def2-TZVPD and def2-TZVPP
 
 The atomic guess and adaptive damping reduced SCF iterations from 179 to 144 across 13 calculations. The largest energy change from the original solver was below 9e-11 hartree. The comparison covered the seven neutral systems in the first table, a B3LYP-3c water gradient and five single points. Benzene and glycine used PBE0/def2-TZVP and r²SCAN-3c. Benzene also used RHF/def2-TZVP.
 
+## Numerical Hessians
+
+Pauli Effect optimized each geometry to max |g| ≤ 1e-5 Eh/bohr, then used central differences at ±0.005 bohr. All runs used def2-SVP, direct integrals and native FP64. PySCF and ORCA used analytical Hessians at the same geometries. Masses in amu were H 1.008, C 12.011 and O 15.999.
+
+Maximum absolute differences from PySCF for RHF, excluding translations and rotations.
+
+| System | Modes | ΔH (Eh/bohr²) | Δν (cm⁻¹) |
+| --- | ---: | ---: | ---: |
+| Water | 3 | 9.85e-6 | 0.068 |
+| CO₂ | 4 | 1.19e-4 | 0.070 |
+| Formaldehyde | 6 | 4.59e-5 | 0.039 |
+| Benzene | 30 | 1.46e-5 | 0.046 |
+
+For water, maximum frequency and IR intensity differences from ORCA were 0.067 cm⁻¹ and 0.005 km/mol for RHF, and 0.282 cm⁻¹ and 0.016 km/mol for PBE0. PBE0 used the unpruned fine grid and ORCA used `DefGrid3`. Halving the RHF displacement changed frequencies by at most 0.052 cm⁻¹.
+
 ## GPU timings
 
 Each batch reports median wall time in seconds for three single points per mode after one warmup per mode. Mode order alternated. Timings include setup, SCF and properties. Both modes used the atomic guess, density fitting and a pruned medium grid. Auto switches to native FP64 below an SCF residual of 1e-4. Negative percentages mean less time in Auto. Absolute times varied between batches.

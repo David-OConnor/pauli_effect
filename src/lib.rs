@@ -3,6 +3,7 @@
 //!
 //! Build a [`System`] from atomic numbers and coordinates in Å. Use [`solve`] for a single
 //! point, [`gradient`] for nuclear derivatives, or [`optimize`] to relax the geometry.
+//! Use [`hessian`] for force constants or [`frequencies`] for harmonic modes.
 //! Energies are in hartree and gradients in hartree/bohr.
 //!
 //! Calculations require Linux, CUDA 13 and cuEST 0.3. The default r²SCAN-3c method
@@ -10,6 +11,7 @@
 
 mod dispersion;
 mod ffi;
+mod frequencies;
 mod gpu;
 mod grid;
 pub mod job;
@@ -21,6 +23,9 @@ mod scf;
 
 use std::io;
 
+pub use frequencies::{
+    FrequencyOptions, Hessian, HessianEvent, VibrationalMode, Vibrations, frequencies, hessian,
+};
 pub use grid::Grid;
 pub use method::Method;
 pub use optimize::{Minimum, Optimization, OptimizationEvent, optimize};

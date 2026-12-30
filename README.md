@@ -31,14 +31,14 @@ It can perform the following tasks:
 - Optimize geometry
 - Molden orbitals (Useful for visualization)
 - Mulliken and Löwdin charges
+- Numerical Hessians from analytic gradients (6N displacements, ±0.005 bohr by default)
+- Harmonic frequencies, normal modes and IR intensities
+- Ideal-gas thermochemistry (RRHO and quasi-RRHO, 1 atm)
 
 
 ## Limitations / not implemented
 Common tasks this library does not do:
 
-- Hessians
-- Vibrational frequencies
-- Thermochemistry
 - QM/MM
 - Bond orders
 - Potential energy surface (PES) tools
@@ -85,7 +85,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | PySCF (GPU) | -652.77787950 | 13.17 |
 | ORCA (CPU) | -652.77781100 | 40.14 |
 | ORCA (GPU) | -652.77781101 | 14.44 |
-| Hartree | Timed out | 360 |
+| Hartree | Timed out | — |
 | RustiQ | Does not support C-PCM | — |
 
 ### Geometry optimization, [chorismate](benchmarks/chorismate.xyz) (−2), r²SCAN-3c, gas phase
@@ -95,12 +95,12 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 | Pauli Effect | -837.08621368 | 582.27 |
 | Pauli Effect (Auto) | -837.08621368 | 578.99 |
 | Psi4 (CPU) | -837.08638357 | 324.96 |
-| PySCF (CPU) | Timed out | 900 |
+| PySCF (CPU) | Timed out | — |
 | PySCF (GPU) | -837.08635960 | 578.65 |
 | ORCA (CPU) | -837.10246506 | 88.20 |
 | ORCA (CPU, def2/JK) | -837.08637055 | 107.48 |
 | ORCA (GPU) | Unsupported | — |
-| Hartree | Failed | Failed |
+| Hartree | Failed | — |
 | RustiQ | Unsupported | — |
 
 ### Single point, [water](benchmarks/water.xyz), PBE0/def2-SVP, gas phase
@@ -134,7 +134,7 @@ ORCA uses RI-J for r²SCAN-3c, which [disables GPU acceleration](https://www.fac
 
 ## Methods and basis sets supported
 
-Pauli Effect supports single-point energies, analytic nuclear gradients, and geometry optimization for closed-shell singlets (multiplicity 1). The default is **r²SCAN-3c in vacuum**.
+All tasks require closed-shell singlets (multiplicity 1). The default is **r²SCAN-3c in vacuum**.
 
 ### Methods with a selectable basis
 

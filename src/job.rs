@@ -11,22 +11,33 @@ use hartree::core::units::HARTREE_TO_EV;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::{Iteration, Method, Optimization, OptimizationEvent, Settings, Solvation, System};
+use crate::{
+    FrequencyOptions, Hessian, Iteration, Method, Optimization, OptimizationEvent, Settings,
+    Solvation, System, frequencies,
+};
 
 pub const OUTPUT: &str = "cuest.out";
 pub const MOLDEN: &str = "cuest.molden";
 pub const GRADIENT: &str = "gradient.csv";
+pub const HESSIAN: &str = "hessian.csv";
+pub const MODES: &str = "cuest.hess";
 pub const TRAJECTORY: &str = "trajectory.xyz";
 pub const OPTIMIZED: &str = "optimized.xyz";
 pub const LAST: &str = "last.xyz";
 
-/// Selects a single-point energy, an analytical gradient or a geometry optimization.
+/// Calculation requested by a JSON job.
 #[derive(Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
 pub enum Task {
     #[default]
     SinglePoint,
     Gradient,
     Optimize,
+    /// Cartesian force constants in hessian.csv, Eh/bohr².
+    Hessian,
+    /// Also write normal modes and IR intensities to cuest.hess.
+    Frequencies,
+    /// Skip frequencies if the geometry fails to converge.
+    OptimizeFrequencies,
 }
 
 impl Task {
@@ -35,7 +46,22 @@ impl Task {
             Self::SinglePoint => "Single point",
             Self::Gradient => "Analytical gradient",
             Self::Optimize => "Geometry optimization",
+            Self::Hessian => "Numerical Hessian",
+            Self::Frequencies => "Vibrational frequencies",
+            Self::OptimizeFrequencies => "Optimize, then frequencies",
         }
+    }
+
+    pub fn optimizes(self) -> bool {
+        matches!(self, Self::Optimize | Self::OptimizeFrequencies)
+    }
+
+    pub fn frequencies(self) -> bool {
+        matches!(self, Self::Frequencies | Self::OptimizeFrequencies)
+    }
+
+    pub fn hessian(self) -> bool {
+        self == Self::Hessian || self.frequencies()
     }
 }
 
@@ -49,16 +75,23 @@ pub struct Job {
     pub task: Task,
     #[serde(default)]
     pub optimization: Optimization,
+    #[serde(default)]
+    pub frequencies: FrequencyOptions,
 }
 
 impl Job {
     pub fn system(&self) -> io::Result<System> {
-        if self.task == Task::Optimize {
+        if self.task.optimizes() {
             self.optimization.validate()?;
         }
 
         let system = System::new(&self.atoms, self.charge, self.multiplicity)?;
         system.validate(&self.settings)?;
+        if self.task.frequencies() {
+            self.frequencies.validate(&system)?;
+        } else if self.task == Task::Hessian {
+            frequencies::validate_step(&system, self.frequencies.step_bohr)?;
+        }
 
         Ok(system)
     }
@@ -88,6 +121,86 @@ fn gradient_norms(g: &[f64]) -> (f64, f64) {
     let rms = (g.iter().map(|v| v * v).sum::<f64>() / g.len() as f64).sqrt();
 
     (max, rms)
+}
+
+fn save_hessian(h: &Hessian, job: &Job, dir: &Path, log: &mut File) -> io::Result<Value> {
+    let n = h.gradient.len();
+    let mut csv = BufWriter::new(File::create(dir.join(HESSIAN))?);
+    for row in h.matrix.chunks_exact(n) {
+        for (i, value) in row.iter().enumerate() {
+            if i != 0 {
+                write!(csv, ",")?;
+            }
+            write!(csv, "{value:.14e}")?;
+        }
+        writeln!(csv)?;
+    }
+    csv.flush()?;
+
+    let options = job.frequencies;
+    writeln!(
+        log,
+        "\n{n} × {n} Cartesian Hessian (Eh/bohr²)   max |Hᵢⱼ − Hⱼᵢ| {:.3e}",
+        h.max_asymmetry
+    )?;
+    let mut details = json!({
+        "hessian_step_bohr": options.step_bohr,
+        "hessian_max_asymmetry": h.max_asymmetry,
+        "hessian_file": HESSIAN,
+        "displacements": 2 * n,
+    });
+    if !job.task.frequencies() {
+        return Ok(details);
+    }
+
+    let vibrations = h.vibrations(options.temperature_k, options.symmetry_number)?;
+    let mut out = BufWriter::new(File::create(dir.join(MODES))?);
+    vibrations.write_hess(h, &mut out)?;
+    out.flush()?;
+
+    let (max, rms) = gradient_norms(&h.gradient);
+    let limit = Optimization::default().max_gradient;
+    if max > limit || rms > limit * (2. / 3.) {
+        let warning =
+            "Large reference gradient. Optimize the geometry before interpreting the modes.";
+        writeln!(log, "{warning}")?;
+        details["warnings"] = json!([warning]);
+    }
+
+    writeln!(log, "\nMode   Frequency (cm⁻¹)   IR (km/mol)")?;
+    let mut modes = Vec::new();
+    for (i, mode) in vibrations.modes.iter().enumerate() {
+        let index = n - vibrations.modes.len() + i;
+        let f = mode.frequency_cm1;
+        let ir = mode.ir_intensity_km_mol;
+        writeln!(log, "{index:4} {f:18.5} {ir:13.5}")?;
+        modes.push(json!({
+            "mode": index, "frequency_cm1": f, "imaginary": f < 0.,
+            "ir_intensity_km_mol": ir,
+        }));
+    }
+    details["vibrational_modes"] = Value::Array(modes);
+    details["modes_file"] = json!(MODES);
+
+    let t = &vibrations.thermochemistry;
+    writeln!(
+        log,
+        "\nIdeal gas   {} K   1 atm   symmetry number {}   real modes only",
+        t.temperature, t.symmetry_number
+    )?;
+    writeln!(
+        log,
+        "ZPE {:.10} Eh   H {:.10} Eh   G (RRHO) {:.10} Eh   G (quasi-RRHO) {:.10} Eh",
+        t.zpe, t.enthalpy, t.gibbs, t.gibbs_qrrho
+    )?;
+    details["temperature_k"] = json!(t.temperature);
+    details["symmetry_number"] = json!(t.symmetry_number);
+    details["zpe_hartree"] = json!(t.zpe);
+    details["enthalpy_hartree"] = json!(t.enthalpy);
+    details["gibbs_hartree"] = json!(t.gibbs);
+    details["gibbs_qrrho_hartree"] = json!(t.gibbs_qrrho);
+
+    Ok(details)
 }
 
 /// Write the log, orbitals and requested geometry files. Return the numeric results.
@@ -173,13 +286,16 @@ pub fn run(
         ))
     };
     let mut optimization = None;
+    let mut analysis = json!({});
     let result = match params.task {
         Task::SinglePoint => {
             crate::solve(&system, settings, |it| scf(&mut log, it, "")).map(|energy| (energy, None))
         }
-        Task::Gradient => crate::gradient(&system, settings, |it| scf(&mut log, it, ""))
-            .map(|(energy, g)| (energy, Some(g))),
-        Task::Optimize => {
+        Task::Gradient | Task::Hessian | Task::Frequencies => {
+            crate::gradient(&system, settings, |it| scf(&mut log, it, ""))
+                .map(|(energy, g)| (energy, Some(g)))
+        }
+        Task::Optimize | Task::OptimizeFrequencies => {
             let mut trajectory = File::create(directory.join(TRAJECTORY))?;
             let options = params.optimization;
             writeln!(
@@ -225,7 +341,47 @@ pub fn run(
                 (minimum.energy, Some(minimum.gradient))
             })
         }
-    };
+    }
+    .and_then(|(energy, gradient)| {
+        if !params.task.hessian() {
+            return Ok((energy, gradient));
+        }
+
+        if optimization.is_some_and(|(_, _, converged)| !converged) {
+            let warning = "Skipped frequencies because the geometry did not converge.";
+            writeln!(log, "{warning}")?;
+            analysis["warnings"] = json!([warning]);
+
+            return Ok((energy, gradient));
+        }
+
+        let step = params.frequencies.step_bohr;
+        writeln!(
+            log,
+            "\nCartesian Hessian   central differences ±{step} bohr"
+        )?;
+        let h = frequencies::hessian_from(
+            energy,
+            gradient.ok_or_else(|| io::Error::other("Missing reference gradient."))?,
+            settings,
+            step,
+            |event| {
+                let i = event.displacement;
+                let prefix = format!("Displacement {i}/{} · ", event.total);
+                if event.iteration.step == 1 {
+                    let axis = ["+x", "−x", "+y", "−y", "+z", "−z"][(i - 1) % 6];
+                    writeln!(log, "\n{prefix}atom {} {axis}", (i - 1) / 6 + 1)?;
+                }
+
+                scf(&mut log, event.iteration, &prefix)
+            },
+        )?;
+
+        progress("Saving Hessian")?;
+        analysis = save_hessian(&h, params, directory, &mut log)?;
+
+        Ok((h.energy, Some(h.gradient)))
+    });
     let seconds = start.elapsed().as_secs_f64();
     let (energy, gradient) = match result {
         Ok(result) => result,
@@ -351,6 +507,10 @@ pub fn run(
         "grid": dft.then_some((radial, angular)),
         "prune_grid": dft && settings.prune_grid,
     });
+
+    if let (Value::Object(fields), Value::Object(extra)) = (&mut details, analysis) {
+        fields.extend(extra);
+    }
 
     if let Some(g) = gradient {
         let (max, rms) = gradient_norms(&g);
